@@ -1,4 +1,4 @@
-name: Render 3D Short
+name: Render 3D Mirror Short
 
 on:
   workflow_dispatch:
@@ -69,13 +69,13 @@ jobs:
         include:
           - chunk: 0
             start: 0
-            end: 718
+            end: 780
           - chunk: 1
-            start: 719
-            end: 1436
+            start: 781
+            end: 1561
           - chunk: 2
-            start: 1437
-            end: 2154
+            start: 1562
+            end: 2343
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -152,11 +152,11 @@ jobs:
         working-directory: work
         run: |
           chmod +x scripts/stitch.sh
-          bash scripts/stitch.sh frames assets/audio.mp3 output/midnight_lift_3d_short.mp4
+          bash scripts/stitch.sh frames assets/audio.mp3 output/midnight_mirror_3d_short.mp4
 
       - name: Upload Final MP4 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: midnight-lift-3d-short-mp4
-          path: work/output/midnight_lift_3d_short.mp4
+          name: midnight-mirror-3d-short-mp4
+          path: work/output/midnight_mirror_3d_short.mp4
           retention-days: 14
