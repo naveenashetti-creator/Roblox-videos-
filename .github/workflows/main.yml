@@ -21,11 +21,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install Telugu fonts & ffmpeg
+      - name: Install Telugu fonts, unzip & ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-lohit-telu fonts-noto-core
+          sudo apt-get install -y unzip ffmpeg fonts-lohit-telu fonts-noto-core
           fc-cache -fv
+      - name: Auto-unzip project if ZIP was uploaded
+        run: |
+          if [ ! -f package.json ] && ls *.zip 1> /dev/null 2>&1; then
+            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
+            echo "Auto-extracting $ZIP_FILE..."
+            unzip -o "$ZIP_FILE" -d .
+          fi
+          ls -la
       - name: Install dependencies & ensure browser
         run: |
           npm install
@@ -56,11 +64,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install Telugu fonts & ffmpeg
+      - name: Install Telugu fonts, unzip & ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-lohit-telu fonts-noto-core
+          sudo apt-get install -y unzip ffmpeg fonts-lohit-telu fonts-noto-core
           fc-cache -fv
+      - name: Auto-unzip project if ZIP was uploaded
+        run: |
+          if [ ! -f package.json ] && ls *.zip 1> /dev/null 2>&1; then
+            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
+            echo "Auto-extracting $ZIP_FILE..."
+            unzip -o "$ZIP_FILE" -d .
+          fi
       - name: Install dependencies & ensure browser
         run: |
           npm install
@@ -85,10 +100,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install ffmpeg
+      - name: Install unzip & ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y unzip ffmpeg
+      - name: Auto-unzip project if ZIP was uploaded
+        run: |
+          if [ ! -f scripts/stitch.sh ] && ls *.zip 1> /dev/null 2>&1; then
+            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
+            unzip -o "$ZIP_FILE" -d .
+          fi
       - uses: actions/download-artifact@v4
         with:
           pattern: shadow-chunk-*
