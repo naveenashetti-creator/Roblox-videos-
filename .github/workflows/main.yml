@@ -1,4 +1,4 @@
-name: Render Shadow Army 3D Short (Remotion)
+name: Render 31st Night Frozen Countdown 3D Short
 
 on:
   workflow_dispatch:
@@ -18,22 +18,20 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Auto-unzip uploaded ZIP
+        run: |
+          if [ ! -f package.json ]; then
+            ZIP_FILE=$(ls -t newyear*.zip *.zip 2>/dev/null | head -n 1 || true)
+            [ -n "$ZIP_FILE" ] && unzip -o "$ZIP_FILE" -d .
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install Telugu fonts, unzip & ffmpeg
+      - name: Install Telugu fonts & ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y unzip ffmpeg fonts-lohit-telu fonts-noto-core
-          fc-cache -fv
-      - name: Auto-unzip project if ZIP was uploaded
-        run: |
-          if [ ! -f package.json ] && ls *.zip 1> /dev/null 2>&1; then
-            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
-            echo "Auto-extracting $ZIP_FILE..."
-            unzip -o "$ZIP_FILE" -d .
-          fi
-          ls -la
+          sudo apt-get install -y ffmpeg fonts-lohit-telu fonts-noto-core
+          fc-cache -f
       - name: Install dependencies & ensure browser
         run: |
           npm install
@@ -42,40 +40,41 @@ jobs:
         run: node scripts/render-storyboard.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: shadow-army-storyboard
+          name: newyear-freeze-storyboard
           path: storyboard/
 
   render_chunks:
     if: ${{ github.event.inputs.mode == 'FullVideo' }}
     runs-on: ubuntu-24.04
     strategy:
-      max-parallel: 3
+      max-parallel: 4
       fail-fast: false
       matrix:
         include:
           - chunk: 0
-            frames: "0-765"
+            frames: "0-423"
           - chunk: 1
-            frames: "766-1531"
+            frames: "424-846"
           - chunk: 2
-            frames: "1532-2296"
+            frames: "847-1270"
+          - chunk: 3
+            frames: "1271-1693"
     steps:
       - uses: actions/checkout@v4
+      - name: Auto-unzip uploaded ZIP
+        run: |
+          if [ ! -f package.json ]; then
+            ZIP_FILE=$(ls -t newyear*.zip *.zip 2>/dev/null | head -n 1 || true)
+            [ -n "$ZIP_FILE" ] && unzip -o "$ZIP_FILE" -d .
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install Telugu fonts, unzip & ffmpeg
+      - name: Install Telugu fonts & ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y unzip ffmpeg fonts-lohit-telu fonts-noto-core
-          fc-cache -fv
-      - name: Auto-unzip project if ZIP was uploaded
-        run: |
-          if [ ! -f package.json ] && ls *.zip 1> /dev/null 2>&1; then
-            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
-            echo "Auto-extracting $ZIP_FILE..."
-            unzip -o "$ZIP_FILE" -d .
-          fi
+          sudo apt-get install -y ffmpeg fonts-lohit-telu fonts-noto-core
+          fc-cache -f
       - name: Install dependencies & ensure browser
         run: |
           npm install
@@ -83,7 +82,7 @@ jobs:
       - name: Render chunk ${{ matrix.chunk }} (${{ matrix.frames }})
         run: |
           mkdir -p chunks
-          npx remotion render src/index.ts ShadowArmyShort chunks/chunk_${{ matrix.chunk }}.mp4 \
+          npx remotion render src/index.ts NewYearFreezeShort chunks/chunk_${{ matrix.chunk }}.mp4 \
             --frames=${{ matrix.frames }} \
             --gl=swangle \
             --concurrency=1 \
@@ -91,7 +90,7 @@ jobs:
             --timeout=120000
       - uses: actions/upload-artifact@v4
         with:
-          name: shadow-chunk-${{ matrix.chunk }}
+          name: newyear-chunk-${{ matrix.chunk }}
           path: chunks/chunk_${{ matrix.chunk }}.mp4
 
   stitch_video:
@@ -100,26 +99,26 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install unzip & ffmpeg
+      - name: Auto-unzip uploaded ZIP
+        run: |
+          if [ ! -f package.json ]; then
+            ZIP_FILE=$(ls -t newyear*.zip *.zip 2>/dev/null | head -n 1 || true)
+            [ -n "$ZIP_FILE" ] && unzip -o "$ZIP_FILE" -d .
+          fi
+      - name: Install ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y unzip ffmpeg
-      - name: Auto-unzip project if ZIP was uploaded
-        run: |
-          if [ ! -f scripts/stitch.sh ] && ls *.zip 1> /dev/null 2>&1; then
-            ZIP_FILE=$(ls -t shadow_army*.zip *.zip 2>/dev/null | head -n 1)
-            unzip -o "$ZIP_FILE" -d .
-          fi
+          sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v4
         with:
-          pattern: shadow-chunk-*
+          pattern: newyear-chunk-*
           path: chunks
           merge-multiple: true
-      - name: Concatenate chunks into final MP4
+      - name: Concatenate chunks & produce final MP4
         run: |
           chmod +x scripts/stitch.sh
-          ./scripts/stitch.sh chunks output/shadow_army_3d_short.mp4
+          ./scripts/stitch.sh chunks output/newyear_freeze_3d_short.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: shadow-army-3d-short-mp4
-          path: output/shadow_army_3d_short.mp4
+          name: newyear-freeze-3d-short-mp4
+          path: output/newyear_freeze_3d_short.mp4
